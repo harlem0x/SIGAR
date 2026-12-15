@@ -1,0 +1,23 @@
+/* SIGAR – Tela de login e cadastro */
+/* login */
+.auth-wrap{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:32px clamp(20px,6vw,96px)}
+.brand{color:#fff;text-align:center}
+.brand svg{color:#22c55e}
+.brand h1{font-size:clamp(52px,8vw,92px);margin:4px 0 12px;font-weight:800;letter-spacing:-.02em}
+.brand p{margin:0 auto 18px;max-width:380px;font-size:19px;line-height:1.35}
+.brand em{opacity:.8}
+.card{background:#fff;color:#12201a;border-radius:20px;padding:34px;width:100%;max-width:480px;justify-self:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.card h2{font-size:34px;margin:0;color:#0c5c3a;font-weight:800}
+.card .sub{margin:4px 0 0;font-size:17px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid #dfe7e2;margin:20px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:#5b6b63;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:#0c5c3a;border-color:#0c5c3a}
+.field{position:relative;margin-bottom:12px}
+.field input,.field select{width:100%;padding:14px 44px;border:1px solid #cfd9d3;border-radius:12px;background:#fff;color:#12201a;font:inherit}
+.field .lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#3f5a4b;display:flex}
+.field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#3f5a4b;padding:8px;display:flex}
+.btn{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;padding:14px;border:0;border-radius:12px;background:#0c5c3a;color:#fff;font-weight:700;font-size:17px;margin-top:8px}
+.btn:hover{background:#0a4f33}
+.link{border:0;background:none;color:#0c5c3a;text-decoration:underline;padding:0;font-size:15px}
+.err{color:#b42318;font-size:14px;min-height:20px;margin:6px 0 0}
+.inst{text-align:center;color:#3f4f47;font-size:14px;margin:18px 0 0;border-top:1px solid #dfe7e2;padding-top:14px}

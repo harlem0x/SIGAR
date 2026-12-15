@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SIGAR – Gerenciamento de Reuniões</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/auth.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="auth">
+
+<main id="auth" class="auth-wrap">
+  <section class="brand">
+    <div data-ic="cal" data-s="84"></div>
+    <h1>SIGAR</h1>
+    <p>Sistema Inteligente para Automação e Gerenciamento de Reuniões</p>
+    <p><em>Organize. Gerencie. Simplifique.</em></p>
+  </section>
+  <section class="card">
+    <h2 id="ttl">Bem-vindo(a)!</h2>
+    <p class="sub" id="sub">Acesse sua conta para continuar</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-in" aria-selected="true">Entrar</button>
+      <button role="tab" id="t-up" aria-selected="false">Criar conta</button>
+    </div>
+    <form id="f-in" novalidate>
+      <div class="field"><span class="lead" data-ic="mail"></span><input id="li-id" autocomplete="username" placeholder="E-mail ou usuário" aria-label="E-mail ou usuário"></div>
+      <div class="field"><span class="lead" data-ic="lock"></span><input id="li-pw" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button type="button" class="eye" data-eye="li-pw" aria-label="Mostrar senha" data-ic="eye"></button></div>
+      <button type="button" class="link" id="forgot">Recuperar senha?</button>
+      <p class="err" id="e-in" role="alert"></p>
+      <button class="btn" type="submit"><span data-ic="out"></span>Entrar</button>
+    </form>
+    <form id="f-up" novalidate hidden>
+      <div class="field"><span class="lead" data-ic="user"></span><input id="su-nome" autocomplete="name" placeholder="Nome completo" aria-label="Nome completo"></div>
+      <div class="field"><span class="lead" data-ic="user"></span><input id="su-user" autocomplete="username" placeholder="Usuário (sem espaços)" aria-label="Usuário"></div>
+      <div class="field"><span class="lead" data-ic="mail"></span><input id="su-mail" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail"></div>
+      <div class="field"><span class="lead" data-ic="users"></span><select id="su-perfil" aria-label="Perfil"><option>Aluno</option><option>Docente</option><option>Coordenação</option><option>TI</option></select></div>
+      <div class="field"><span class="lead" data-ic="lock"></span><input id="su-pw" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)" aria-label="Senha"><button type="button" class="eye" data-eye="su-pw" aria-label="Mostrar senha" data-ic="eye"></button></div>
+      <div class="field"><span class="lead" data-ic="lock"></span><input id="su-pw2" type="password" autocomplete="new-password" placeholder="Confirmar senha" aria-label="Confirmar senha"></div>
+      <p class="err" id="e-up" role="alert"></p>
+      <button class="btn" type="submit"><span data-ic="check"></span>Criar conta e entrar</button>
+    </form>
+    <p class="inst">SIGAR • UNI-CET</p>
+  </section>
+</main>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <h2>SIGAR</h2>
+    <nav class="nav" id="nav"></nav>
+    <div class="me"><span data-ic="user" data-s="28"></span><div><b id="me-n"></b><small id="me-p"></small></div></div>
+  </aside>
+  <main class="main">
+    <div class="top"><h1 id="hello"></h1><div><span data-ic="bell"></span><span>UNI·CET</span></div></div>
+    <div id="view"></div>
+    <button class="exit" id="exit"></button>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/utils.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/crypto.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/dashboard.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>
