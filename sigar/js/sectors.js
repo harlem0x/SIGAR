@@ -1,77 +1,77 @@
-/* SIGAR – Gestão simplificada de Setores e Cargos */
+/* SIGAR – Gestão de Setores, Cargos e Colegiados via API (RBAC: TI_ADMIN) */
 
-function renderSectorsView(){
-  const sectors=getSectors();
-  const users=getUsers();
+function renderSectorsView() {
+  const sectors = appState.sectors || [];
+  const colegiados = appState.colegiados || [];
+  const canSec = can('sectors:manage');
+  const canCol = can('colegiados:manage');
 
   return `
     <div class="sec-head">
       <div>
-        <h2>${ic('building',22)}Setores e Cargos</h2>
-        <p>${sectors.length} setor(es) cadastrado(s). Clique em <b>Gerenciar</b> para editar cargos.</p>
+        <h2>${ic('building', 22)}Colegiados Institucionais</h2>
+        <p>${colegiados.length} colegiado(s) cadastrado(s) com regras de quórum, sigilo e homologadores.</p>
       </div>
-      <div class="btn-row">
-        <button type="button" class="btn-p" id="btn-new-sector">${ic('plus',18)}Novo Setor</button>
+      ${canCol ? `<div class="btn-row"><button type="button" class="btn-p" id="btn-new-col">${ic('plus', 18)}Novo Colegiado</button></div>` : ''}
+    </div>
+
+    <div class="sector-grid" style="margin-bottom:24px">
+      ${colegiados.map(c => `
+        <article class="sector-card">
+          <div class="sector-head">
+            <div>
+              <h3>${esc(c.code)} — ${esc(c.name)}</h3>
+              <small class="sector-meta">Quórum: ${c.quorumPercent}% • Sigilo padrão: ${esc(c.defaultConfidentiality)} • ${c.members.length} membro(s)</small>
+            </div>
+            ${canCol ? `<button type="button" class="btn-s btn-sm" data-manage-col="${esc(c.id)}">${ic('users', 14)}Membros</button>` : ''}
+          </div>
+          <div class="part-chips">
+            ${c.members.length
+              ? c.members.map(m => `<span class="chip">${esc(m.fullName)} <small>${esc(m.memberRole)}${m.canViewConfidential ? ' • Sigilo' : ''}</small></span>`).join('')
+              : '<small class="sector-meta">Nenhum membro fixo vinculado ainda.</small>'}
+          </div>
+        </article>`).join('')}
+    </div>
+
+    <div class="sec-head">
+      <div>
+        <h2>${ic('building', 22)}Setores e Cargos</h2>
+        <p>${sectors.length} setor(es) organizacional(is) cadastrado(s).</p>
       </div>
+      ${canSec ? `<div class="btn-row"><button type="button" class="btn-p" id="btn-new-sector">${ic('plus', 18)}Novo Setor</button></div>` : ''}
     </div>
 
     <div class="sector-grid">
-      ${sectors.map(s=>{
-        const secUsers=users.filter(u=>u.setorId===s.id);
-        const cargos=s.cargos||[];
-        return `
-          <article class="sector-card" data-sector-id="${esc(s.id)}">
-            <div class="sector-head">
-              <div>
-                <h3>${esc(s.nome)}</h3>
-                <small class="sector-meta">${cargos.length} cargo(s) • ${secUsers.length} pessoa(s)</small>
-              </div>
-              <button type="button" class="btn-s btn-sm" data-manage-sector="${esc(s.id)}">${ic('edit',14)}Gerenciar</button>
+      ${sectors.map(s => `
+        <article class="sector-card">
+          <div class="sector-head">
+            <div>
+              <h3>${esc(s.name)}</h3>
+              <small class="sector-meta">${s.roles.length} cargo(s) • ${s.userCount} pessoa(s)</small>
             </div>
-
-            <div class="part-chips">
-              ${cargos.length
-                ?cargos.map(c=>`<span class="chip">${esc(c.nome)}</span>`).join('')
-                :'<small class="sector-meta">Nenhum cargo</small>'}
-            </div>
-          </article>`;
-      }).join('')}
+            ${canSec ? `<button type="button" class="btn-s btn-sm" data-manage-sector="${esc(s.id)}">${ic('edit', 14)}Gerenciar</button>` : ''}
+          </div>
+          <div class="part-chips">
+            ${s.roles.length
+              ? s.roles.map(r => `<span class="chip">${esc(r.name)}</span>`).join('')
+              : '<small class="sector-meta">Nenhum cargo</small>'}
+          </div>
+        </article>`).join('')}
     </div>
   `;
 }
 
-function bindSectorsView(root){
-  const btnNew=$('#btn-new-sector',root);
-  if(btnNew)btnNew.onclick=()=>openNewSectorModal();
-
-  $$('[data-manage-sector]',root).forEach(b=>b.onclick=()=>openManageSectorModal(b.dataset.manageSector));
+function bindSectorsView(root) {
+  const bNewSec = $('#btn-new-sector', root);
+  if (bNewSec) bNewSec.onclick = () => openNewSectorModal();
+  const bNewCol = $('#btn-new-col', root);
+  if (bNewCol) bNewCol.onclick = () => openNewColegiadoModal();
+  $$('[data-manage-sector]', root).forEach(b => b.onclick = () => openManageSectorModal(b.dataset.manageSector));
+  $$('[data-manage-col]', root).forEach(b => b.onclick = () => openManageColegiadoModal(b.dataset.manageCol));
 }
 
-function syncUsersOrgNames(){
-  const sectors=getSectors();
-  const users=getUsers().map(u=>{
-    const s=sectors.find(x=>x.id===u.setorId);
-    const c=s&&(s.cargos||[]).find(x=>x.id===u.cargoId);
-    if(s){
-      return {
-        ...u,
-        setor:s.nome,
-        cargo:c?c.nome:u.cargo,
-        perfil:c?c.nome:u.cargo
-      };
-    }
-    return u;
-  });
-  saveUsers(users);
-  if(cur){
-    cur=users.find(u=>u.user===cur.user)||cur;
-    updateSidebarUser();
-  }
-  refreshAuthOrgSelects();
-}
-
-function openNewSectorModal(){
-  const html=`
+function openNewSectorModal() {
+  const html = `
     <form id="f-sector">
       <div class="form-grid">
         <div class="fgroup full">
@@ -85,189 +85,237 @@ function openNewSectorModal(){
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-s" id="m-cancel">Cancelar</button>
-        <button type="submit" class="btn-p">${ic('check',16)}Criar setor</button>
+        <button type="submit" class="btn-p">${ic('check', 16)}Criar setor</button>
       </div>
-    </form>
-  `;
-  openModal('Novo Setor',html);
-  $('#m-cancel').onclick=closeModal;
-  $('#f-sector').onsubmit=e=>{
+    </form>`;
+  openModal('Novo Setor', html);
+  $('#m-cancel').onclick = closeModal;
+  $('#f-sector').onsubmit = async e => {
     e.preventDefault();
-    const nome=$('#sec-nome').value.trim();
-    if(!nome)return toast('Informe o nome do setor.');
-
-    const sectors=getSectors();
-    if(sectors.some(s=>s.nome.toLowerCase()===nome.toLowerCase())){
-      return toast('Já existe um setor com esse nome.');
+    try {
+      const res = await apiRequest('/api/sectors', {
+        method: 'POST',
+        body: { name: $('#sec-nome').value.trim(), roles: $('#sec-cargos').value }
+      });
+      appState.sectors = res.sectors;
+      toast('Setor criado!');
+      closeModal();
+      go('setores');
+    } catch (ex) {
+      toast(ex.message);
     }
-
-    const rawCargos=($('#sec-cargos').value||'').split(',').map(x=>x.trim()).filter(Boolean);
-    const cargos=(rawCargos.length?rawCargos:['Membro']).map(c=>({id:uid('car'),nome:c}));
-    sectors.push({id:uid('sec'),nome,descricao:'',cargos});
-    saveSectors(sectors);
-    refreshAuthOrgSelects();
-    logActivity(`Novo setor criado: ${nome}`);
-    toast('Setor criado!');
-    closeModal();
-    go('setores');
   };
 }
 
-function openManageSectorModal(sectorId){
-  const sec=findSector(sectorId);
-  if(!sec)return;
-  const secUsers=getUsers().filter(u=>u.setorId===sec.id);
-  const cargos=sec.cargos||[];
+function openManageSectorModal(sectorId) {
+  const sec = (appState.sectors || []).find(s => s.id === sectorId);
+  if (!sec) return;
 
-  const html=`
+  const html = `
     <form id="f-sec-name" style="margin-bottom:16px">
       <div class="fgroup">
         <label for="sec-nome">Nome do Setor</label>
         <div class="role-add" style="padding-top:0">
-          <input id="sec-nome" class="inp" value="${esc(sec.nome)}" required>
-          <button type="submit" class="btn-p btn-sm">${ic('check',15)}Salvar</button>
+          <input id="sec-nome" class="inp" value="${esc(sec.name)}" required>
+          <button type="submit" class="btn-p btn-sm">${ic('check', 15)}Salvar</button>
         </div>
       </div>
     </form>
-
     <div class="fgroup" style="margin-bottom:14px">
-      <label>Cargos deste setor (${cargos.length})</label>
+      <label>Cargos deste setor (${sec.roles.length})</label>
       <div class="role-list">
-        ${cargos.map(c=>{
-          const cnt=secUsers.filter(u=>u.cargoId===c.id).length;
-          return `
-            <div class="role-item">
-              <span class="role-item-name">${esc(c.nome)} <small class="sector-meta">(${cnt})</small></span>
-              <div class="btn-row" style="gap:4px">
-                <button type="button" class="icon-btn" style="width:28px;height:28px" data-m-edit-role="${esc(c.id)}" title="Renomear">${ic('edit',13)}</button>
-                <button type="button" class="icon-btn" style="width:28px;height:28px" data-m-del-role="${esc(c.id)}" title="Remover">${ic('trash',13)}</button>
-              </div>
-            </div>`;
-        }).join('')}
+        ${sec.roles.map(r => `
+          <div class="role-item">
+            <span class="role-item-name">${esc(r.name)} <small class="sector-meta">(${r.userCount})</small></span>
+            <div class="btn-row" style="gap:4px">
+              <button type="button" class="icon-btn" style="width:28px;height:28px" data-m-edit-role="${esc(r.id)}" title="Renomear">${ic('edit', 13)}</button>
+              <button type="button" class="icon-btn" style="width:28px;height:28px" data-m-del-role="${esc(r.id)}" title="Remover">${ic('trash', 13)}</button>
+            </div>
+          </div>`).join('')}
       </div>
       <form id="f-add-role" class="role-add">
         <input id="new-role-inp" class="inp" type="text" placeholder="Nome do novo cargo...">
-        <button type="submit" class="btn-s btn-sm">${ic('plus',15)}Adicionar</button>
+        <button type="submit" class="btn-s btn-sm">${ic('plus', 15)}Adicionar</button>
       </form>
     </div>
-
     <div class="modal-foot" style="justify-content:space-between">
-      <button type="button" class="btn-d btn-sm" id="m-del-sec">${ic('trash',15)}Excluir setor</button>
-      <div class="btn-row">
-        <button type="button" class="btn-s btn-sm" id="m-meet-sec">${ic('cal',15)}Agendar reunião</button>
-        <button type="button" class="btn-s btn-sm" id="m-close">Fechar</button>
+      <button type="button" class="btn-d btn-sm" id="m-del-sec">${ic('trash', 15)}Desativar setor</button>
+      <button type="button" class="btn-s btn-sm" id="m-close">Fechar</button>
+    </div>`;
+
+  openModal(`Gerenciar Setor: ${sec.name}`, html);
+  $('#m-close').onclick = closeModal;
+
+  $('#f-sec-name').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest(`/api/sectors/${sec.id}`, { method: 'PUT', body: { name: $('#sec-nome').value.trim() } });
+      appState.sectors = res.sectors;
+      toast('Setor atualizado!');
+      go('setores');
+      openManageSectorModal(sec.id);
+    } catch (ex) { toast(ex.message); }
+  };
+
+  $('#f-add-role').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('#new-role-inp').value.trim();
+    if (!name) return;
+    try {
+      const res = await apiRequest(`/api/sectors/${sec.id}/roles`, { method: 'POST', body: { name } });
+      appState.sectors = res.sectors;
+      toast('Cargo adicionado!');
+      go('setores');
+      openManageSectorModal(sec.id);
+    } catch (ex) { toast(ex.message); }
+  };
+
+  $$('[data-m-edit-role]').forEach(b => b.onclick = async () => {
+    const role = sec.roles.find(r => r.id === b.dataset.mEditRole);
+    if (!role) return;
+    const novo = prompt('Novo nome do cargo:', role.name);
+    if (!novo || !novo.trim()) return;
+    try {
+      const res = await apiRequest(`/api/sectors/${sec.id}/roles/${role.id}`, { method: 'PUT', body: { name: novo.trim() } });
+      appState.sectors = res.sectors;
+      toast('Cargo renomeado!');
+      go('setores');
+      openManageSectorModal(sec.id);
+    } catch (ex) { toast(ex.message); }
+  });
+
+  $$('[data-m-del-role]').forEach(b => b.onclick = async () => {
+    if (!confirm('Desativar este cargo?')) return;
+    try {
+      const res = await apiRequest(`/api/sectors/${sec.id}/roles/${b.dataset.mDelRole}`, { method: 'DELETE' });
+      appState.sectors = res.sectors;
+      toast('Cargo removido.');
+      go('setores');
+      openManageSectorModal(sec.id);
+    } catch (ex) { toast(ex.message); }
+  });
+
+  $('#m-del-sec').onclick = async () => {
+    if (!confirm(`Desativar o setor "${sec.name}"?`)) return;
+    try {
+      const res = await apiRequest(`/api/sectors/${sec.id}`, { method: 'DELETE' });
+      appState.sectors = res.sectors;
+      toast('Setor desativado.');
+      closeModal();
+      go('setores');
+    } catch (ex) { toast(ex.message); }
+  };
+}
+
+function openNewColegiadoModal() {
+  const html = `
+    <form id="f-col">
+      <div class="form-grid">
+        <div class="fgroup">
+          <label for="col-code">Sigla / Código *</label>
+          <input id="col-code" class="inp" placeholder="Ex.: NDE_CC" required>
+        </div>
+        <div class="fgroup">
+          <label for="col-quorum">Quórum mínimo (%)</label>
+          <input id="col-quorum" class="inp" type="number" min="1" max="100" value="51" required>
+        </div>
+        <div class="fgroup full">
+          <label for="col-name">Nome do Colegiado *</label>
+          <input id="col-name" class="inp" placeholder="Ex.: Núcleo Docente Estruturante" required>
+        </div>
+        <div class="fgroup full">
+          <label for="col-conf">Sigilo Padrão (RN009)</label>
+          <select id="col-conf" class="sel">
+            <option value="RESTRITA_COLEGIADO">Restrita ao Colegiado</option>
+            <option value="PUBLICA">Pública (Institucional)</option>
+            <option value="CONFIDENCIAL">Confidencial (Somente membros explícitos)</option>
+          </select>
+        </div>
       </div>
-    </div>
-  `;
-
-  openModal(`Gerenciar: ${sec.nome}`,html);
-
-  $('#m-close').onclick=closeModal;
-  $('#m-meet-sec').onclick=()=>{closeModal();openMeetingModal({presetSectorId:sec.id})};
-  $('#m-del-sec').onclick=()=>deleteSector(sec.id);
-
-  $('#f-sec-name').onsubmit=e=>{
+      <div class="modal-foot">
+        <button type="button" class="btn-s" id="m-cancel">Cancelar</button>
+        <button type="submit" class="btn-p">${ic('check', 16)}Criar Colegiado</button>
+      </div>
+    </form>`;
+  openModal('Novo Colegiado', html);
+  $('#m-cancel').onclick = closeModal;
+  $('#f-col').onsubmit = async e => {
     e.preventDefault();
-    const nome=$('#sec-nome').value.trim();
-    if(!nome)return toast('Informe o nome do setor.');
-    const sectors=getSectors();
-    if(sectors.some(s=>s.nome.toLowerCase()===nome.toLowerCase()&&s.id!==sec.id)){
-      return toast('Já existe um setor com esse nome.');
-    }
-    const idx=sectors.findIndex(s=>s.id===sec.id);
-    sectors[idx]={...sectors[idx],nome};
-    saveSectors(sectors);
-    syncUsersOrgNames();
-    logActivity(`Setor atualizado para "${nome}"`);
-    toast('Nome do setor salvo!');
-    go('setores');
-    openManageSectorModal(sec.id);
+    try {
+      const res = await apiRequest('/api/colegiados', {
+        method: 'POST',
+        body: {
+          code: $('#col-code').value.trim(),
+          name: $('#col-name').value.trim(),
+          quorumPercent: Number($('#col-quorum').value) || 51,
+          defaultConfidentiality: $('#col-conf').value
+        }
+      });
+      appState.colegiados = res.colegiados;
+      toast('Colegiado criado!');
+      closeModal();
+      go('setores');
+    } catch (ex) { toast(ex.message); }
   };
+}
 
-  $('#f-add-role').onsubmit=e=>{
+function openManageColegiadoModal(colId) {
+  const col = (appState.colegiados || []).find(c => c.id === colId);
+  if (!col) return;
+  const users = (appState.users || []).filter(u => u.isActive);
+  const existingMap = new Map(col.members.map(m => [m.userId, m]));
+
+  const html = `
+    <form id="f-col-members">
+      <p style="margin:0 0 12px;font-size:13px;color:var(--mut)">
+        Defina os membros de <b>${esc(col.name)}</b>, quem pode homologar atas (<b>PRESIDENTE / HOMOLOGADOR</b>) e quem pode acessar sessões confidenciais.
+      </p>
+      <div class="picker-box" style="max-height:320px">
+        ${users.map(u => {
+          const ex = existingMap.get(u.id);
+          return `
+            <div class="role-item" style="flex-wrap:wrap">
+              <label class="check-row" style="padding:0;flex:1;min-width:180px">
+                <input type="checkbox" data-cm-user="${esc(u.id)}" ${ex ? 'checked' : ''}>
+                <span><b>${esc(u.fullName)}</b> <small class="sector-meta">(${esc(u.profileName)})</small></span>
+              </label>
+              <select class="sel" style="width:auto;padding:4px 8px;font-size:12px" data-cm-role="${esc(u.id)}">
+                ${['MEMBRO', 'SECRETARIO', 'HOMOLOGADOR', 'PRESIDENTE'].map(r => `<option value="${r}" ${(ex?.memberRole || 'MEMBRO') === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px">
+                <input type="checkbox" data-cm-conf="${esc(u.id)}" ${ex?.canViewConfidential ? 'checked' : ''}> Sigilo
+              </label>
+            </div>`;
+        }).join('')}
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-s" id="m-cancel">Cancelar</button>
+        <button type="submit" class="btn-p">${ic('check', 16)}Salvar Membros</button>
+      </div>
+    </form>`;
+
+  openModal(`Membros do Colegiado: ${col.code}`, html);
+  $('#m-cancel').onclick = closeModal;
+  $('#f-col-members').onsubmit = async e => {
     e.preventDefault();
-    const nome=$('#new-role-inp').value.trim();
-    if(!nome)return toast('Informe o nome do cargo.');
-    if(addRoleToSector(sec.id,nome)){
+    const members = [];
+    $$('[data-cm-user]').forEach(cb => {
+      if (!cb.checked) return;
+      const uid = cb.dataset.cmUser;
+      const roleEl = $(`[data-cm-role="${uid}"]`);
+      const confEl = $(`[data-cm-conf="${uid}"]`);
+      members.push({
+        userId: uid,
+        memberRole: roleEl ? roleEl.value : 'MEMBRO',
+        canViewConfidential: confEl ? confEl.checked : false
+      });
+    });
+    try {
+      const res = await apiRequest(`/api/colegiados/${col.id}/members`, { method: 'PUT', body: { members } });
+      appState.colegiados = res.colegiados;
+      toast('Membros do colegiado atualizados!');
+      closeModal();
       go('setores');
-      openManageSectorModal(sec.id);
-    }
+    } catch (ex) { toast(ex.message); }
   };
-
-  $$('[data-m-edit-role]').forEach(b=>b.onclick=()=>{
-    const role=findRole(sec.id,b.dataset.mEditRole);
-    if(!role)return;
-    const novo=prompt('Novo nome do cargo:',role.nome);
-    if(!novo||!novo.trim()||novo.trim()===role.nome)return;
-    const sectors=getSectors();
-    const s=sectors.find(x=>x.id===sec.id);
-    if(!s)return;
-    if(s.cargos.some(x=>x.nome.toLowerCase()===novo.trim().toLowerCase()&&x.id!==role.id)){
-      return toast('Já existe um cargo com esse nome neste setor.');
-    }
-    const target=s.cargos.find(x=>x.id===role.id);
-    if(target)target.nome=novo.trim();
-    saveSectors(sectors);
-    syncUsersOrgNames();
-    toast('Cargo renomeado!');
-    go('setores');
-    openManageSectorModal(sec.id);
-  });
-
-  $$('[data-m-del-role]').forEach(b=>b.onclick=()=>{
-    if(deleteRoleFromSector(sec.id,b.dataset.mDelRole)){
-      go('setores');
-      openManageSectorModal(sec.id);
-    }
-  });
-}
-
-function addRoleToSector(sectorId,roleName){
-  const sectors=getSectors();
-  const s=sectors.find(x=>x.id===sectorId);
-  if(!s)return false;
-  s.cargos=s.cargos||[];
-  if(s.cargos.some(c=>c.nome.toLowerCase()===roleName.toLowerCase())){
-    toast('Esse cargo já existe neste setor.');
-    return false;
-  }
-  s.cargos.push({id:uid('car'),nome:roleName});
-  saveSectors(sectors);
-  refreshAuthOrgSelects();
-  logActivity(`Cargo "${roleName}" adicionado ao setor ${s.nome}`);
-  toast(`Cargo "${roleName}" adicionado!`);
-  return true;
-}
-
-function deleteRoleFromSector(sectorId,roleId){
-  const sectors=getSectors();
-  const sec=sectors.find(x=>x.id===sectorId);
-  if(!sec)return false;
-  if((sec.cargos||[]).length<=1){
-    toast('Cada setor precisa ter pelo menos 1 cargo.');
-    return false;
-  }
-  const role=sec.cargos.find(c=>c.id===roleId);
-  if(!role)return false;
-  if(!confirm(`Remover o cargo "${role.nome}" do setor "${sec.nome}"?`))return false;
-  sec.cargos=sec.cargos.filter(c=>c.id!==roleId);
-  saveSectors(sectors);
-  refreshAuthOrgSelects();
-  logActivity(`Cargo "${role.nome}" removido do setor ${sec.nome}`);
-  toast('Cargo removido.');
-  return true;
-}
-
-function deleteSector(sectorId){
-  const sectors=getSectors();
-  if(sectors.length<=1)return toast('O sistema precisa manter pelo menos 1 setor.');
-  const sec=sectors.find(x=>x.id===sectorId);
-  if(!sec)return;
-  if(!confirm(`Excluir o setor "${sec.nome}" e seus cargos?`))return;
-  saveSectors(sectors.filter(s=>s.id!==sectorId));
-  refreshAuthOrgSelects();
-  logActivity(`Setor "${sec.nome}" excluído`);
-  toast('Setor excluído.');
-  closeModal();
-  go('setores');
 }

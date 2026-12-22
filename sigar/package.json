@@ -1,10 +1,11 @@
 {
   "name": "sigar-unicet",
-  "version": "1.0.0",
-  "description": "SIGAR - Sistema Inteligente para Automação e Gerenciamento de Reuniões (UNI-CET) com servidor local de e-mail",
+  "version": "2.0.0",
+  "description": "SIGAR - Sistema Inteligente para Automação e Gerenciamento de Reuniões (UNI-CET) — MVP Fase 1 (SQLite + API + RBAC + SHA-256)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test tests/mvp.integration.test.js"
   },
   "dependencies": {
     "nodemailer": "^6.9.16"

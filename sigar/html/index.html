@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>SIGAR – Gerenciamento de Reuniões</title>
+<title>SIGAR – Gerenciamento de Reuniões (UNI-CET)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/base.css">
@@ -17,35 +17,43 @@
     <div data-ic="cal" data-s="84"></div>
     <h1>SIGAR</h1>
     <p>Sistema Inteligente para Automação e Gerenciamento de Reuniões</p>
-    <p><em>Organize por setor e cargo. Gerencie. Simplifique.</em></p>
+    <p><em>Governança institucional, atas com IA, assinatura eletrônica SHA-256 e conformidade LGPD.</em></p>
+    <p style="margin-top:20px">
+      <a href="/verificar" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.28)">
+        Validar Autenticidade de Ata (SHA-256)
+      </a>
+    </p>
   </section>
+
   <section class="card">
     <h2 id="ttl">Bem-vindo(a)!</h2>
-    <p class="sub" id="sub">Acesse sua conta para continuar</p>
+    <p class="sub" id="sub">Acesse sua conta institucional para continuar</p>
+
     <div class="tabs" role="tablist">
       <button role="tab" id="t-in" aria-selected="true">Entrar</button>
-      <button role="tab" id="t-up" aria-selected="false">Criar conta</button>
+      <button role="tab" id="t-rec" aria-selected="false">Recuperar senha</button>
     </div>
+
     <form id="f-in" novalidate>
       <div class="field"><span class="lead" data-ic="mail"></span><input id="li-id" autocomplete="username" placeholder="E-mail ou usuário" aria-label="E-mail ou usuário"></div>
       <div class="field"><span class="lead" data-ic="lock"></span><input id="li-pw" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button type="button" class="eye" data-eye="li-pw" aria-label="Mostrar senha" data-ic="eye"></button></div>
-      <button type="button" class="link" id="forgot">Recuperar senha?</button>
       <p class="err" id="e-in" role="alert"></p>
-      <button class="btn" type="submit"><span data-ic="out"></span>Entrar</button>
+      <button class="btn" type="submit" id="btn-login"><span data-ic="out"></span>Entrar</button>
+      <p style="margin:12px 0 0;font-size:13px;color:#5b6b63;line-height:1.45">
+        Novas contas e perfis RBAC são criados exclusivamente pelo setor de <b>TI / Administrador</b>.
+      </p>
     </form>
-    <form id="f-up" novalidate hidden>
-      <div class="field"><span class="lead" data-ic="user"></span><input id="su-nome" autocomplete="name" placeholder="Nome completo" aria-label="Nome completo"></div>
-      <div class="field"><span class="lead" data-ic="user"></span><input id="su-user" autocomplete="username" placeholder="Usuário (sem espaços)" aria-label="Usuário"></div>
-      <div class="field"><span class="lead" data-ic="mail"></span><input id="su-mail" type="email" autocomplete="email" placeholder="E-mail institucional ou pessoal" aria-label="E-mail"></div>
-      <div class="field"><span class="lead" data-ic="phone"></span><input id="su-tel" type="tel" autocomplete="tel" placeholder="WhatsApp / Telefone (opcional, com DDD)" aria-label="WhatsApp ou Telefone"></div>
-      <div class="field"><span class="lead" data-ic="building"></span><select id="su-setor" aria-label="Setor ou Área"></select></div>
-      <div class="field"><span class="lead" data-ic="briefcase"></span><select id="su-cargo" aria-label="Cargo na Área"></select></div>
-      <div class="field"><span class="lead" data-ic="lock"></span><input id="su-pw" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)" aria-label="Senha"><button type="button" class="eye" data-eye="su-pw" aria-label="Mostrar senha" data-ic="eye"></button></div>
-      <div class="field"><span class="lead" data-ic="lock"></span><input id="su-pw2" type="password" autocomplete="new-password" placeholder="Confirmar senha" aria-label="Confirmar senha"></div>
-      <p class="err" id="e-up" role="alert"></p>
-      <button class="btn" type="submit"><span data-ic="check"></span>Criar conta e entrar</button>
+
+    <form id="f-rec" novalidate hidden>
+      <div class="field"><span class="lead" data-ic="mail"></span><input id="rec-mail" type="email" placeholder="Seu e-mail institucional cadastrado" aria-label="E-mail cadastrado"></div>
+      <button class="btn" type="button" id="btn-send-reset" style="margin-bottom:14px"><span data-ic="send"></span>Enviar código por e-mail</button>
+      <div class="field"><span class="lead" data-ic="lock"></span><input id="rec-token" placeholder="Código recebido por e-mail" aria-label="Código de recuperação"></div>
+      <div class="field"><span class="lead" data-ic="lock"></span><input id="rec-pw" type="password" placeholder="Nova senha (mínimo 8 caracteres)" aria-label="Nova senha"></div>
+      <p class="err" id="e-rec" role="alert"></p>
+      <button class="btn" type="submit"><span data-ic="check"></span>Redefinir senha</button>
     </form>
-    <p class="inst">SIGAR • UNI-CET</p>
+
+    <p class="inst">SIGAR • UNI-CET • Acesso Protegido (RBAC)</p>
   </section>
 </main>
 
@@ -55,7 +63,11 @@
     <nav class="nav" id="nav"></nav>
     <div class="me">
       <span data-ic="user" data-s="28"></span>
-      <div class="me-info"><b id="me-n"></b><small id="me-p"></small><small id="me-s" class="me-sec"></small></div>
+      <div class="me-info">
+        <b id="me-n"></b>
+        <small id="me-p"></small>
+        <small id="me-s" class="me-sec"></small>
+      </div>
     </div>
   </aside>
   <main class="main">
@@ -65,12 +77,15 @@
         <p id="hello-sub" class="hello-sub"></p>
       </div>
       <div class="top-right">
-        <button type="button" class="icon-btn" id="email-cfg-btn" aria-label="Configurar envio de e-mail" title="Configurar envio de e-mail">
+        <a href="/verificar" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Portal Público de Validação de Atas (RF014)">
+          <span data-ic="check"></span>
+        </a>
+        <button type="button" class="icon-btn" id="email-cfg-btn" aria-label="Configurações de E-mail e IA" title="Configurações de E-mail e IA" hidden>
           <span data-ic="mail"></span>
           <span id="email-dot" class="status-dot dot-off"></span>
         </button>
         <button type="button" class="icon-btn" id="theme-btn" aria-label="Alternar tema" title="Alternar tema claro/escuro"></button>
-        <button type="button" class="icon-btn bell-btn" id="bell-btn" aria-label="Lembretes e notificações" title="Lembretes e convocações">
+        <button type="button" class="icon-btn bell-btn" id="bell-btn" aria-label="Notificações e convocações" title="Notificações e convocações">
           <span data-ic="bell"></span>
           <span id="bell-cnt" class="badge-cnt" hidden>0</span>
         </button>
@@ -96,10 +111,11 @@
 
 <script src="../js/utils.js"></script>
 <script src="../js/storage.js"></script>
-<script src="../js/crypto.js"></script>
+<script src="../js/api.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/email.js"></script>
 <script src="../js/sectors.js"></script>
+<script src="../js/execution.js"></script>
 <script src="../js/meetings.js"></script>
 <script src="../js/reminders.js"></script>
 <script src="../js/dashboard.js"></script>
