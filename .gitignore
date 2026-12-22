@@ -1,0 +1,5 @@
+node_modules/
+.env
+sigar/.env
+sigar/node_modules/
+*.log

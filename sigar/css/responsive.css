@@ -1,8 +1,14 @@
 /* SIGAR – Ajustes para telas pequenas e movimento reduzido */
-@media (max-width:820px){
-.auth-wrap{grid-template-columns:1fr;gap:24px}
-.app{grid-template-columns:1fr}
-.side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.side h2{margin:0 8px 0 4px;font-size:24px}
-.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;width:auto}.me{margin:0 0 0 auto}
-.two{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .auth-wrap{grid-template-columns:1fr;gap:24px}
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+  .side h2{margin:0 8px 0 4px;font-size:24px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;max-width:100%}
+  .nav button{white-space:nowrap;width:auto}
+  .me{margin:0 0 0 auto}
+  .two,.form-grid{grid-template-columns:1fr}
+  .top{flex-direction:column}
+  .top-right{align-self:flex-end}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -17,7 +17,7 @@
     <div data-ic="cal" data-s="84"></div>
     <h1>SIGAR</h1>
     <p>Sistema Inteligente para Automação e Gerenciamento de Reuniões</p>
-    <p><em>Organize. Gerencie. Simplifique.</em></p>
+    <p><em>Organize por setor e cargo. Gerencie. Simplifique.</em></p>
   </section>
   <section class="card">
     <h2 id="ttl">Bem-vindo(a)!</h2>
@@ -36,8 +36,10 @@
     <form id="f-up" novalidate hidden>
       <div class="field"><span class="lead" data-ic="user"></span><input id="su-nome" autocomplete="name" placeholder="Nome completo" aria-label="Nome completo"></div>
       <div class="field"><span class="lead" data-ic="user"></span><input id="su-user" autocomplete="username" placeholder="Usuário (sem espaços)" aria-label="Usuário"></div>
-      <div class="field"><span class="lead" data-ic="mail"></span><input id="su-mail" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail"></div>
-      <div class="field"><span class="lead" data-ic="users"></span><select id="su-perfil" aria-label="Perfil"><option>Aluno</option><option>Docente</option><option>Coordenação</option><option>TI</option></select></div>
+      <div class="field"><span class="lead" data-ic="mail"></span><input id="su-mail" type="email" autocomplete="email" placeholder="E-mail institucional ou pessoal" aria-label="E-mail"></div>
+      <div class="field"><span class="lead" data-ic="phone"></span><input id="su-tel" type="tel" autocomplete="tel" placeholder="WhatsApp / Telefone (opcional, com DDD)" aria-label="WhatsApp ou Telefone"></div>
+      <div class="field"><span class="lead" data-ic="building"></span><select id="su-setor" aria-label="Setor ou Área"></select></div>
+      <div class="field"><span class="lead" data-ic="briefcase"></span><select id="su-cargo" aria-label="Cargo na Área"></select></div>
       <div class="field"><span class="lead" data-ic="lock"></span><input id="su-pw" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)" aria-label="Senha"><button type="button" class="eye" data-eye="su-pw" aria-label="Mostrar senha" data-ic="eye"></button></div>
       <div class="field"><span class="lead" data-ic="lock"></span><input id="su-pw2" type="password" autocomplete="new-password" placeholder="Confirmar senha" aria-label="Confirmar senha"></div>
       <p class="err" id="e-up" role="alert"></p>
@@ -51,20 +53,55 @@
   <aside class="side">
     <h2>SIGAR</h2>
     <nav class="nav" id="nav"></nav>
-    <div class="me"><span data-ic="user" data-s="28"></span><div><b id="me-n"></b><small id="me-p"></small></div></div>
+    <div class="me">
+      <span data-ic="user" data-s="28"></span>
+      <div class="me-info"><b id="me-n"></b><small id="me-p"></small><small id="me-s" class="me-sec"></small></div>
+    </div>
   </aside>
   <main class="main">
-    <div class="top"><h1 id="hello"></h1><div><span data-ic="bell"></span><span>UNI·CET</span></div></div>
+    <div class="top">
+      <div>
+        <h1 id="hello"></h1>
+        <p id="hello-sub" class="hello-sub"></p>
+      </div>
+      <div class="top-right">
+        <button type="button" class="icon-btn" id="email-cfg-btn" aria-label="Configurar envio de e-mail" title="Configurar envio de e-mail">
+          <span data-ic="mail"></span>
+          <span id="email-dot" class="status-dot dot-off"></span>
+        </button>
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Alternar tema" title="Alternar tema claro/escuro"></button>
+        <button type="button" class="icon-btn bell-btn" id="bell-btn" aria-label="Lembretes e notificações" title="Lembretes e convocações">
+          <span data-ic="bell"></span>
+          <span id="bell-cnt" class="badge-cnt" hidden>0</span>
+        </button>
+        <span class="org-pill">UNI·CET</span>
+      </div>
+    </div>
     <div id="view"></div>
     <button class="exit" id="exit"></button>
   </main>
 </div>
+
+<div id="modal-bg" class="modal-bg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="Fechar"></button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="../js/utils.js"></script>
 <script src="../js/storage.js"></script>
 <script src="../js/crypto.js"></script>
 <script src="../js/auth.js"></script>
+<script src="../js/email.js"></script>
+<script src="../js/sectors.js"></script>
+<script src="../js/meetings.js"></script>
+<script src="../js/reminders.js"></script>
 <script src="../js/dashboard.js"></script>
 <script src="../js/main.js"></script>
 </body>
